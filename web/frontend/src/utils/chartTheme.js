@@ -1,13 +1,16 @@
-/** Shared Plotly layout config for scientific dashboard theme */
+/** Publication-grade chart theme — industry-standard nucleotide colors */
 
 export const NUCLEOTIDE_COLORS = {
-  A: '#2e7d32',
-  T: '#c62828',
-  G: '#f9a825',
-  C: '#1565c0',
+  A: '#4CAF50',
+  T: '#FF6B6B',
+  G: '#FFD93D',
+  C: '#6C5CE7',
 }
 
-export const CHART_COLORS = ['#1e3a8a', '#0ea5e9', '#10b981', '#f59e0b', '#6366f1', '#ec4899']
+export const GC_COLOR = '#3498DB'
+export const AT_COLOR = '#E74C3C'
+
+export const CHART_COLORS = ['#6366F1', '#3498DB', '#10B981', '#F59E0B', '#EC4899', '#8B5CF6']
 
 export const baseLayout = {
   paper_bgcolor: 'rgba(0,0,0,0)',
@@ -17,10 +20,10 @@ export const baseLayout = {
     size: 12,
     color: '#374151',
   },
-  margin: { t: 40, r: 20, b: 50, l: 50 },
+  margin: { t: 45, r: 24, b: 50, l: 55 },
   hoverlabel: {
-    bgcolor: '#111827',
-    font: { color: '#fff', size: 12 },
+    bgcolor: '#0F172A',
+    font: { color: '#F1F5F9', size: 12 },
   },
 }
 
@@ -33,9 +36,14 @@ export const baseConfig = {
     format: 'png',
     filename: 'dna-chart',
     height: 500,
-    width: 800,
+    width: 900,
     scale: 2,
   },
+}
+
+export const chartAnimation = {
+  transition: { duration: 600, easing: 'cubic-in-out' },
+  frame: { duration: 600 },
 }
 
 export function nucleotideBarData(stats) {
@@ -51,4 +59,10 @@ export function nucleotideBarData(stats) {
     ],
     colors: [NUCLEOTIDE_COLORS.A, NUCLEOTIDE_COLORS.T, NUCLEOTIDE_COLORS.G, NUCLEOTIDE_COLORS.C],
   }
+}
+
+export function getGcLabel(gc) {
+  if (gc < 35) return 'AT-rich'
+  if (gc > 65) return 'GC-rich'
+  return 'Balanced'
 }

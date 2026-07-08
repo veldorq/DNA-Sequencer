@@ -1,14 +1,13 @@
-import React, { useState } from 'react'
+import React, { useState, useMemo } from 'react'
 import { apiClient } from '../api'
 import MetricCard from './shared/MetricCard'
 import CollapsiblePanel from './shared/CollapsiblePanel'
-import SequenceViewer from './shared/SequenceViewer'
-import AnalysisSummary from './shared/AnalysisSummary'
+import ProSequenceViewer from './shared/ProSequenceViewer'
+import AnnotationPanel from './shared/AnnotationPanel'
 import ExportToolbar from './shared/ExportToolbar'
-import NucleotideCharts from './charts/NucleotideCharts'
-import GCATCharts from './charts/GCATCharts'
+import VisualizationDashboard from './charts/VisualizationDashboard'
 import StatisticsDashboard from './charts/StatisticsDashboard'
-import { generateAnalyzeInsights } from '../utils/insights'
+import { buildAnnotation } from '../utils/annotationEngine'
 import { statsToCsv } from '../utils/sequenceUtils'
 import { downloadCsv, exportSectionPdf } from '../utils/exportUtils'
 import './Analyze.css'
@@ -18,6 +17,8 @@ export default function Analyze() {
   const [results, setResults] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
+  const [jumpTo, setJumpTo] = useState(null)
+  const [highlightFeature, setHighlightFeature] = useState(null)
 
   const handleAnalyze = async () => {
     if (!sequence.trim()) {
@@ -28,6 +29,8 @@ export default function Analyze() {
     setLoading(true)
     setError(null)
     setResults(null)
+    setJumpTo(null)
+    setHighlightFeature(null)
 
     try {
       const validationRes = await apiClient.validate(sequence)
@@ -37,16 +40,20 @@ export default function Analyze() {
         return
       }
 
-      const [statsRes, compRes, revCompRes] = await Promise.all([
+      const [statsRes, compRes, revCompRes, orfRes, translateRes] = await Promise.all([
         apiClient.stats(sequence),
         apiClient.complement(sequence),
         apiClient.reverseComplement(sequence),
+        apiClient.findOrfs(sequence, 100),
+        apiClient.translate(sequence, 0),
       ])
 
       setResults({
         stats: statsRes.data.stats,
         complement: compRes.data.complement,
         reverseComplement: revCompRes.data.reverse_complement,
+        orfs: orfRes.data.orfs,
+        protein: translateRes.data.protein,
       })
     } catch (err) {
       setError(err.response?.data?.error || 'Error analyzing sequence')
@@ -59,9 +66,22 @@ export default function Analyze() {
     setSequence('')
     setResults(null)
     setError(null)
+    setJumpTo(null)
+    setHighlightFeature(null)
   }
 
-  const summary = results ? generateAnalyzeInsights(results.stats) : null
+  const annotation = useMemo(() => {
+    if (!results) return null
+    return buildAnnotation(sequence, results.stats, {
+      protein: results.protein,
+      orfs: null,
+    })
+  }, [sequence, results])
+
+  const handleJumpTo = (pos, featureId) => {
+    setJumpTo(pos)
+    setHighlightFeature(featureId || null)
+  }
 
   const handleExportCsv = () => {
     if (results) downloadCsv(statsToCsv(results.stats, sequence), 'sequence-stats.csv')
@@ -76,11 +96,8 @@ export default function Analyze() {
       <div className="analyze-panel">
         <h2>Sequence Analysis</h2>
         <p className="function-description">
-          Analyzes your DNA sequence to extract key metrics and information. This tool calculates:
-          <strong> Length, GC/AT content percentage, nucleotide composition counts (A, T, C, G),
-          complementary strand, and reverse complement strand.</strong> The complementary strand shows the
-          base-paired sequence (A↔T, C↔G), while the reverse complement represents what the opposite DNA strand
-          would look like in the 5&apos; to 3&apos; direction.
+          Comprehensive DNA analysis with publication-ready visualizations, intelligent annotation,
+          and a professional sequence viewer. Paste your sequence below and click Analyze.
         </p>
 
         <div className="input-section">
@@ -90,10 +107,9 @@ export default function Analyze() {
             value={sequence}
             onChange={(e) => setSequence(e.target.value.toUpperCase())}
             placeholder="Paste your DNA sequence here (A, T, C, G only)..."
-            rows="8"
+            rows="6"
             className="sequence-input"
           />
-
           {sequence && (
             <div className="sequence-meta">
               <span className="meta-item">{sequence.length.toLocaleString()} bp</span>
@@ -112,20 +128,37 @@ export default function Analyze() {
 
       {error && <div className="error" role="alert">{error}</div>}
 
-      {results && (
+      {results && annotation && (
         <div className="results-section" id="analyze-results">
-          {summary && (
-            <CollapsiblePanel title="Analysis Summary" variant="summary" defaultOpen id="analyze-summary">
-              <AnalysisSummary insights={summary.insights} warnings={summary.warnings} />
-            </CollapsiblePanel>
-          )}
+          <ExportToolbar onExportCsv={handleExportCsv} onExportPdf={handleExportPdf} />
+
+          <div className="analyze-workspace">
+            <div className="workspace-viewer">
+              <ProSequenceViewer
+                sequence={sequence}
+                motifs={annotation.motifs}
+                orfs={annotation.orfs.all}
+                gcRegions={annotation.gcRegions}
+                repeats={annotation.repeats}
+                jumpTo={jumpTo}
+                highlightFeature={highlightFeature}
+                onPositionChange={setJumpTo}
+              />
+            </div>
+            <div className="workspace-annotation">
+              <AnnotationPanel
+                annotation={annotation}
+                onJumpTo={handleJumpTo}
+                highlightFeature={highlightFeature}
+              />
+            </div>
+          </div>
 
           <CollapsiblePanel title="Statistics Dashboard" variant="charts" defaultOpen id="analyze-dashboard">
-            <ExportToolbar onExportCsv={handleExportCsv} onExportPdf={handleExportPdf} />
-            <StatisticsDashboard stats={results.stats} />
+            <StatisticsDashboard stats={results.stats} proteinLength={results.protein?.replace(/\*/g, '').length} orfCount={annotation.orfs.all.length} />
           </CollapsiblePanel>
 
-          <CollapsiblePanel title="Sequence Composition" defaultOpen id="analyze-composition">
+          <CollapsiblePanel title="Key Metrics" defaultOpen id="analyze-composition">
             <div className="metrics-grid">
               <MetricCard label="Base Pairs" value={results.stats.length.toLocaleString()} />
               <MetricCard label="GC Content" value={results.stats.gc_content.toFixed(1)} unit="%" variant="gc" />
@@ -137,19 +170,13 @@ export default function Analyze() {
             </div>
           </CollapsiblePanel>
 
-          <CollapsiblePanel title="Nucleotide Composition Charts" variant="charts" defaultOpen id="analyze-nuc-charts">
-            <NucleotideCharts stats={results.stats} onExportCsv={handleExportCsv} />
-          </CollapsiblePanel>
-
-          <CollapsiblePanel title="GC vs AT Content" variant="charts" defaultOpen id="analyze-gcat-charts">
-            <GCATCharts stats={results.stats} />
-          </CollapsiblePanel>
-
-          <CollapsiblePanel title="Complementary Strands" variant="sequence" defaultOpen id="analyze-strands">
-            <SequenceViewer sequence={sequence} label="Original (5' → 3')" maxHeight={180} />
-            <SequenceViewer sequence={results.complement} label="Complement (3' → 5')" maxHeight={180} />
-            <SequenceViewer sequence={results.reverseComplement} label="Reverse Complement (5' → 3')" maxHeight={180} />
-          </CollapsiblePanel>
+          <VisualizationDashboard
+            stats={results.stats}
+            sequence={sequence}
+            annotation={annotation}
+            protein={results.protein}
+            onExportCsv={handleExportCsv}
+          />
         </div>
       )}
     </div>

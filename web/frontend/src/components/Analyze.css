@@ -119,8 +119,35 @@
 .results-section {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 20px;
   animation: slideUp 0.3s ease;
+}
+
+.analyze-workspace {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 16px;
+  min-height: 450px;
+}
+
+.workspace-viewer {
+  min-width: 0;
+}
+
+.workspace-annotation {
+  min-width: 0;
+  max-height: 600px;
+  overflow-y: auto;
+}
+
+@media (max-width: 1024px) {
+  .analyze-workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .workspace-annotation {
+    max-height: none;
+  }
 }
 
 @keyframes slideUp {

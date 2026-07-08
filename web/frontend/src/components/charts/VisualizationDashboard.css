@@ -1,0 +1,60 @@
+.viz-dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.viz-dashboard-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--primary);
+  margin: 0 0 8px 0;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--neutral-200);
+}
+
+.aa-legend,
+.motif-legend,
+.orf-map-legend {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  font-size: 12px;
+  color: var(--neutral-600);
+}
+
+.aa-legend-item,
+.motif-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.aa-legend-dot,
+.motif-legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+.orf-map-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  font-size: 12px;
+  color: var(--neutral-600);
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.orf-map-controls input[type="range"] {
+  margin-left: 8px;
+  width: 120px;
+}
+
+.orf-map-legend {
+  display: flex;
+  gap: 12px;
+}

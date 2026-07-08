@@ -6,6 +6,7 @@ import AnalysisSummary from './shared/AnalysisSummary'
 import ExportToolbar from './shared/ExportToolbar'
 import MotifMapChart from './charts/MotifMapChart'
 import { generateMotifInsights } from '../utils/insights'
+import { findAllKnownMotifs } from '../utils/sequenceAnalysis'
 import { exportSectionPdf } from '../utils/exportUtils'
 import './MotifFinder.css'
 
@@ -58,6 +59,18 @@ export default function MotifFinder() {
 
   const positions = results?.positions?.map((p) => p.position) || []
   const highlights = results ? buildMotifHighlights(positions, results.motif.length) : []
+  const searchMotifs = results?.count > 0
+    ? results.positions.map((p) => ({
+        name: results.motif,
+        pattern: results.motif,
+        category: 'coding',
+        start: p.position,
+        end: p.position + results.motif.length,
+        confidence: 90,
+      }))
+    : []
+  const knownMotifs = results ? findAllKnownMotifs(results.sequence) : []
+  const allMotifs = [...knownMotifs, ...searchMotifs.filter((m) => !knownMotifs.some((k) => k.start === m.start && k.name === m.name))]
 
   return (
     <div className="motif-container">
@@ -139,13 +152,8 @@ export default function MotifFinder() {
 
             {results.count > 0 ? (
               <>
-                <CollapsiblePanel title="Motif Position Map" variant="charts" defaultOpen id="motif-map">
-                  <MotifMapChart
-                    positions={positions}
-                    motifLength={results.motif.length}
-                    sequenceLength={results.sequence.length}
-                    motif={results.motif}
-                  />
+                <CollapsiblePanel title="Motif Location Map" variant="charts" defaultOpen id="motif-map">
+                  <MotifMapChart motifs={allMotifs} sequenceLength={results.sequence.length} />
                 </CollapsiblePanel>
 
                 <CollapsiblePanel title="Sequence with Highlighted Motifs" variant="sequence" defaultOpen id="motif-sequence">

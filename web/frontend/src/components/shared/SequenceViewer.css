@@ -65,7 +65,7 @@
 .base-highlight.orf-4 { background: rgba(236, 72, 153, 0.35); border-radius: 2px; }
 .base-highlight.orf-5 { background: rgba(245, 158, 11, 0.35); border-radius: 2px; }
 
-.sequence-viewer-container .base-A { color: #4ade80; }
-.sequence-viewer-container .base-T { color: #f87171; }
-.sequence-viewer-container .base-G { color: #fbbf24; }
-.sequence-viewer-container .base-C { color: #60a5fa; }
+.sequence-viewer-container .base-A { color: #4CAF50; }
+.sequence-viewer-container .base-T { color: #FF6B6B; }
+.sequence-viewer-container .base-G { color: #FFD93D; }
+.sequence-viewer-container .base-C { color: #6C5CE7; }

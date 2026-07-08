@@ -9,6 +9,7 @@ import StatisticsDashboard from './charts/StatisticsDashboard'
 import { generateOrfInsights } from '../utils/insights'
 import { orfsToCsv } from '../utils/sequenceUtils'
 import { downloadCsv, exportSectionPdf } from '../utils/exportUtils'
+import { findAllOrfs } from '../utils/sequenceAnalysis'
 import './ORFFinder.css'
 
 export default function ORFFinder() {
@@ -39,6 +40,7 @@ export default function ORFFinder() {
 
   const summary = results ? generateOrfInsights(results.orfs, results.min_length) : null
   const highlights = results?.orfs ? buildOrfHighlights(results.orfs) : []
+  const orfData = results ? findAllOrfs(results.sequence, results.min_length) : null
 
   const seqStats = results ? {
     length: results.sequence.length,
@@ -130,7 +132,7 @@ export default function ORFFinder() {
           {results.count > 0 && (
             <>
               <CollapsiblePanel title="ORF Genome Map" variant="charts" defaultOpen id="orf-map">
-                <ORFMapChart orfs={results.orfs} sequenceLength={results.sequence.length} />
+                <ORFMapChart orfData={orfData} sequenceLength={results.sequence.length} minLength={results.min_length} />
               </CollapsiblePanel>
 
               <CollapsiblePanel title="Sequence with ORF Highlights" variant="sequence" defaultOpen id="orf-sequence">

@@ -1,56 +1,61 @@
 import React from 'react'
 import Plot from './Plot'
-import { baseLayout, baseConfig, nucleotideBarData } from '../../utils/chartTheme'
+import { baseLayout, baseConfig, nucleotideBarData, chartAnimation } from '../../utils/chartTheme'
 import ChartWrapper from './ChartWrapper'
 
 export default function NucleotideCharts({ stats, onExportCsv }) {
   const { labels, counts, percentages, colors } = nucleotideBarData(stats)
+  const total = stats.length || 1
 
   const barData = [{
     type: 'bar',
-    x: labels,
-    y: counts,
+    orientation: 'h',
+    y: labels,
+    x: counts,
     marker: { color: colors, line: { width: 0 } },
-    text: counts.map((c, i) => `${c} (${percentages[i]}%)`),
+    text: counts.map((c, i) => `${percentages[i]}%`),
     textposition: 'outside',
-    hovertemplate: '<b>%{x}</b><br>Count: %{y}<br>Percent: %{text}<extra></extra>',
+    hovertemplate: '<b>%{y}</b>: %{x} bases (%{text})<extra></extra>',
   }]
 
-  const pieData = [{
+  const donutData = [{
     type: 'pie',
     labels,
     values: counts,
     marker: { colors },
     textinfo: 'label+percent',
     textposition: 'inside',
-    hovertemplate: '<b>%{label}</b><br>Count: %{value}<br>%{percent}<extra></extra>',
-    hole: 0,
+    hole: 0.45,
+    hovertemplate: '<b>%{label}</b>: %{value} bases<br>%{percent}<extra></extra>',
   }]
 
   const barLayout = {
     ...baseLayout,
-    title: { text: 'Nucleotide Counts', font: { size: 14, color: '#374151' } },
-    xaxis: { title: 'Nucleotide', fixedrange: true },
-    yaxis: { title: 'Count', fixedrange: true },
+    title: { text: 'Nucleotide Composition', font: { size: 14, color: '#0F172A' } },
+    xaxis: { title: 'Count', fixedrange: true },
+    yaxis: { fixedrange: true },
     showlegend: false,
-    height: 320,
+    height: 300,
+    ...chartAnimation,
   }
 
-  const pieLayout = {
+  const donutLayout = {
     ...baseLayout,
-    title: { text: 'Composition (%)', font: { size: 14, color: '#374151' } },
+    title: { text: 'Distribution (%)', font: { size: 14, color: '#0F172A' } },
     showlegend: true,
-    legend: { orientation: 'h', y: -0.1 },
-    height: 320,
+    legend: { orientation: 'h', y: -0.12 },
+    height: 300,
+    annotations: [{ text: `${total} bp`, showarrow: false, font: { size: 12, color: '#6B7280' } }],
+    ...chartAnimation,
   }
 
   return (
     <div className="chart-grid">
-      <ChartWrapper title="Bar Chart" exportFilename="nucleotide-bar.png" onExportCsv={onExportCsv}>
+      <ChartWrapper title="Horizontal Bar" exportFilename="nucleotide-bar.png" onExportCsv={onExportCsv}>
         <Plot data={barData} layout={barLayout} config={baseConfig} useResizeHandler style={{ width: '100%' }} />
       </ChartWrapper>
-      <ChartWrapper title="Pie Chart" exportFilename="nucleotide-pie.png">
-        <Plot data={pieData} layout={pieLayout} config={baseConfig} useResizeHandler style={{ width: '100%' }} />
+      <ChartWrapper title="Donut Chart" exportFilename="nucleotide-donut.png">
+        <Plot data={donutData} layout={donutLayout} config={baseConfig} useResizeHandler style={{ width: '100%' }} />
       </ChartWrapper>
     </div>
   )
