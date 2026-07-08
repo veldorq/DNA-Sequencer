@@ -5,6 +5,7 @@ import Translate from './components/Translate'
 import MotifFinder from './components/MotifFinder'
 import ORFFinder from './components/ORFFinder'
 import Compare from './components/Compare'
+import { IconAnalyze, IconTranslate, IconMotif, IconORF, IconCompare } from './components/shared/Icons'
 import './App.css'
 
 function App() {
@@ -18,11 +19,11 @@ function App() {
   }, [])
 
   const tabs = [
-    { id: 'analyze', label: 'Sequence Analysis', icon: '📊' },
-    { id: 'translate', label: 'Translation', icon: '🔄' },
-    { id: 'motif', label: 'Motif Search', icon: '🔍' },
-    { id: 'orfs', label: 'ORF Finder', icon: '🎯' },
-    { id: 'compare', label: 'Compare', icon: '⚖️' },
+    { id: 'analyze', label: 'Sequence Analysis', Icon: IconAnalyze },
+    { id: 'translate', label: 'Translation', Icon: IconTranslate },
+    { id: 'motif', label: 'Motif Search', Icon: IconMotif },
+    { id: 'orfs', label: 'ORF Finder', Icon: IconORF },
+    { id: 'compare', label: 'Compare', Icon: IconCompare },
   ]
 
   return (
@@ -30,14 +31,14 @@ function App() {
       <header className="header">
         <div className="header-wrapper">
           <div className="logo-section">
-            <div className="logo">🧬</div>
+            <div className="logo" aria-hidden="true">🧬</div>
             <div>
               <h1>DNA Sequence Analyzer</h1>
               <p>Professional DNA sequence analysis and visualization</p>
             </div>
           </div>
-          <div className={`status-indicator ${apiStatus}`}>
-            <span className="status-dot"></span>
+          <div className={`status-indicator ${apiStatus}`} role="status" aria-live="polite">
+            <span className="status-dot" aria-hidden="true"></span>
             <span className="status-text">
               {apiStatus === 'ok' ? 'API Online' : apiStatus === 'checking' ? 'Connecting...' : 'Offline'}
             </span>
@@ -45,19 +46,24 @@ function App() {
         </div>
       </header>
 
-      <nav className="nav-tabs">
+      <nav className="nav-tabs" role="navigation" aria-label="Analysis modules">
         <div className="nav-container">
-          {tabs.map(tab => (
-            <button
-              key={tab.id}
-              className={`nav-tab ${activeTab === tab.id ? 'active' : ''}`}
-              onClick={() => setActiveTab(tab.id)}
-              title={tab.label}
-            >
-              <span className="tab-icon">{tab.icon}</span>
-              <span className="tab-label">{tab.label}</span>
-            </button>
-          ))}
+          {tabs.map((tab) => {
+            const Icon = tab.Icon
+            const isActive = activeTab === tab.id
+            return (
+              <button
+                key={tab.id}
+                className={`nav-tab ${isActive ? 'active' : ''}`}
+                onClick={() => setActiveTab(tab.id)}
+                title={tab.label}
+                aria-current={isActive ? 'page' : undefined}
+              >
+                <span className="tab-icon"><Icon /></span>
+                <span className="tab-label">{tab.label}</span>
+              </button>
+            )
+          })}
         </div>
       </nav>
 
@@ -72,7 +78,7 @@ function App() {
       </main>
 
       <footer className="app-footer">
-        <p>DNA Sequence Analyzer • Built with React, Flask & Python</p>
+        <p>DNA Sequence Analyzer &bull; Built with React, Flask &amp; Python</p>
       </footer>
     </div>
   )

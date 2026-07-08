@@ -1,0 +1,81 @@
+.collapsible-panel {
+  background: white;
+  border: 1px solid var(--neutral-200);
+  border-radius: 8px;
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.collapsible-panel.variant-charts {
+  border-left: 3px solid var(--primary-light);
+}
+
+.collapsible-panel.variant-summary {
+  border-left: 3px solid var(--success);
+}
+
+.collapsible-panel.variant-sequence {
+  border-left: 3px solid var(--accent);
+}
+
+.collapsible-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  background: var(--neutral-50);
+  border: none;
+  border-bottom: 1px solid var(--neutral-200);
+  cursor: pointer;
+  transition: background 0.2s;
+  transform: none;
+  box-shadow: none;
+}
+
+.collapsible-header:hover {
+  background: var(--neutral-100);
+  transform: none;
+  box-shadow: none;
+}
+
+.collapsible-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.collapsible-header h3 {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--neutral-900);
+  margin: 0;
+}
+
+.collapsible-badge {
+  background: var(--primary);
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+
+.collapsible-body {
+  overflow: hidden;
+  transition: max-height 0.3s ease, opacity 0.2s ease;
+}
+
+.collapsible-body.open {
+  max-height: 5000px;
+  opacity: 1;
+}
+
+.collapsible-body.closed {
+  max-height: 0;
+  opacity: 0;
+}
+
+.collapsible-content {
+  padding: 20px;
+}

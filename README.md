@@ -1,177 +1,84 @@
 # DNA Sequence Analyzer
 
-A comprehensive command-line toolkit for DNA sequence analysis, featuring sequence validation, translation, motif finding, and sequence comparison.
+A Python-based bioinformatics toolkit for DNA sequence validation, analysis, translation, motif detection, ORF prediction, and sequence comparison — with both a **CLI** and a **React + Flask web application**.
 
 ## Features
 
-- **Sequence Validation**: Verify DNA sequences contain only valid nucleotides (A, T, C, G)
-- **Sequence Statistics**: Calculate GC/AT content and nucleotide composition
-- **Strand Operations**: Generate complement and reverse complement strands
-- **Protein Translation**: Translate DNA sequences to proteins using genetic code
-- **Motif Finding**: Locate specific patterns within sequences
-- **ORF Detection**: Find open reading frames and potential genes
-- **Sequence Comparison**: Compare sequences using Hamming or Levenshtein distance
+- **Sequence Validation** — Verify DNA sequences contain only A, T, C, G
+- **Sequence Statistics** — GC/AT content and nucleotide composition
+- **Strand Operations** — Complement and reverse complement
+- **Protein Translation** — DNA to protein using the standard genetic code
+- **Motif Finding** — Locate patterns and restriction sites
+- **ORF Detection** — Find open reading frames
+- **Sequence Comparison** — Hamming or Levenshtein distance
+- **Web Dashboard** — Interactive Plotly charts, sequence viewer, and export (PNG, CSV, PDF)
 
 ## Installation
 
+### CLI
+
 ```bash
-# Install dependencies
 pip install -r requirements.txt
 ```
 
-## Usage
+### Web Application
 
-### Basic Commands
+```bash
+# Backend
+cd web/backend
+pip install -r requirements.txt
+python app.py
 
-#### Validate a sequence
+# Frontend (separate terminal)
+cd web/frontend
+npm install
+npm run dev
+```
+
+Open http://localhost:3000 (API runs on port 5000).
+
+## CLI Usage
+
 ```bash
 python main.py validate "ATCGATCGATCG"
-python main.py validate sequence.fasta
-```
-
-#### Get sequence statistics
-```bash
 python main.py stats "ATCGATCGATCG" -n "MySequence"
-```
-
-#### Get complement and reverse complement
-```bash
 python main.py complement "ATCGATCGATCG"
 python main.py reverse-complement "ATCGATCGATCG"
-```
-
-#### Translate to protein
-```bash
 python main.py translate "ATGATGATGATG" --frame 0
-```
-
-#### Find motifs/patterns
-```bash
 python main.py find-motif "ATCGATCGATCGATCG" --motif "ATG"
-```
-
-#### Find open reading frames
-```bash
 python main.py find-orfs "ATGATGATGTAGATGATGAA" --min-length 50
+python main.py compare "ATCGATCG" "ATCGATCC" --method levenshtein
 ```
 
-#### Compare sequences
-```bash
-python main.py compare "ATCGATCG" "ATCGATCG" --method levenshtein
-python main.py compare seq1.fasta seq2.fasta --method hamming
-```
+FASTA file input is supported for all commands.
 
-## Examples
-
-### Example 1: Analyze a sequence
-```bash
-python main.py stats "GCTAGCTAGCTAGCTA"
-```
-
-Output:
-```
-Sequence Statistics
-Name: N/A
-----------------------------------------
-┌────────────┬─────────────────┐
-│ Metric     │ Value           │
-├────────────┼─────────────────┤
-│ Length     │ 16 bp           │
-│ GC Content │ 50.00%          │
-│ AT Content │ 50.00%          │
-│ A Count    │ 4               │
-│ T Count    │ 4               │
-│ C Count    │ 4               │
-│ G Count    │ 4               │
-└────────────┴─────────────────┘
-```
-
-### Example 2: Translate a gene
-```bash
-python main.py translate "ATGATGATGTAGATGATGAA"
-```
-
-This translates the DNA sequence to amino acids using the standard genetic code.
-
-### Example 3: Find a restriction site
-```bash
-python main.py find-motif "ATCGATCGGATCGATCG" --motif "GATC"
-```
-
-Finds all occurrences of the GATC restriction site.
-
-## File Input
-
-Commands support reading sequences from FASTA files:
-
-```bash
-python main.py stats sequence.fasta
-python main.py translate gene.fasta --frame 0
-python main.py compare seq1.fasta seq2.fasta
-```
-
-## API Usage
-
-You can also use the analyzer programmatically:
+## Programmatic API
 
 ```python
 from dna_analyzer import DNASequence
 
-# Create a sequence
 dna = DNASequence("ATCGATCGATCG", name="Example")
-
-# Get statistics
 stats = dna.get_stats()
-print(f"GC Content: {stats['gc_content']:.2f}%")
-
-# Get complement
-complement = dna.get_complement()
-
-# Translate to protein
 protein = dna.translate_to_protein()
-
-# Find motifs
 positions = dna.find_motif("ATG")
 ```
-
-## Requirements
-
-- Python 3.7+
-- click (CLI framework)
-- colorama (colored terminal output)
-- tabulate (table formatting)
 
 ## Project Structure
 
 ```
 DNA/
-├── dna_analyzer/
-│   ├── __init__.py         # Package initialization
-│   ├── core.py             # Core analysis functions
-│   └── cli.py              # Command-line interface
-├── main.py                 # Entry point
-├── requirements.txt        # Python dependencies
-└── README.md              # This file
+├── dna_analyzer/          # Core analysis engine
+├── main.py                # CLI entry point
+├── web/
+│   ├── backend/           # Flask REST API
+│   └── frontend/          # React + Vite UI
+├── requirements.txt
+└── README.md
 ```
 
-## Genetic Code Reference
+## Requirements
 
-The analyzer uses the standard genetic code table (NCBI standard code 1) for protein translation:
-- 64 codons specify 20 amino acids
-- 3 stop codons: TAA, TAG, TGA
-- 1 start codon: ATG (codes for methionine)
+- Python 3.7+
+- Node.js 16+ (web frontend)
 
-## Limitations
-
-- Handles linear DNA sequences only (not circular plasmids)
-- Translation uses standard genetic code (no variant codes)
-- Pattern matching is exact (no IUPAC ambiguity codes yet)
-
-## Future Enhancements
-
-- [ ] Support for IUPAC ambiguity codes (N, R, Y, etc.)
-- [ ] Multiple sequence alignment (MSA)
-- [ ] GFF/GTF annotation parsing
-- [ ] Codon usage analysis
-- [ ] Secondary structure prediction
-- [ ] GraphQL API interface
+See `COMMAND_REFERENCE.md`, `WEB_SETUP.md`, and `QUICKSTART_WEB.md` for detailed documentation.

@@ -50,9 +50,9 @@ button {
   transition: all 0.3s ease;
 }
 
-button:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+button:hover:not(:disabled):not(.collapsible-header):not(.export-btn):not(.nav-tab):not(.motif-btn):not(.swap-btn) {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
 }
 
 input, textarea, select {

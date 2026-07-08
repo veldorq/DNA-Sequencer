@@ -1,5 +1,12 @@
 import React, { useState } from 'react'
 import { apiClient } from '../api'
+import CollapsiblePanel from './shared/CollapsiblePanel'
+import SequenceViewer, { buildMotifHighlights } from './shared/SequenceViewer'
+import AnalysisSummary from './shared/AnalysisSummary'
+import ExportToolbar from './shared/ExportToolbar'
+import MotifMapChart from './charts/MotifMapChart'
+import { generateMotifInsights } from '../utils/insights'
+import { exportSectionPdf } from '../utils/exportUtils'
 import './MotifFinder.css'
 
 const COMMON_MOTIFS = [
@@ -45,25 +52,30 @@ export default function MotifFinder() {
     setMotif(value.toUpperCase())
   }
 
+  const summary = results
+    ? generateMotifInsights(results.count, results.motif, results.sequence.length)
+    : null
+
+  const positions = results?.positions?.map((p) => p.position) || []
+  const highlights = results ? buildMotifHighlights(positions, results.motif.length) : []
+
   return (
     <div className="motif-container">
       <div className="card input-card">
-        <h2>🔍 Find Motif/Pattern</h2>
-        
+        <h2>Find Motif / Pattern</h2>
+
         <p className="function-description">
           Searches for specific DNA patterns (motifs) within your sequence and shows all their locations.
           <strong> A motif is a short, recurring DNA sequence pattern that often has biological significance.</strong>
-          This is useful for finding:
-          <strong> Start codons (ATG), stop codons (TAA/TAG/TGA), transcription factor binding sites (TATA box), 
-          and restriction enzyme cut sites (EcoRI, BamHI, etc.).</strong>
-          Results show position in the sequence and surrounding context.
+          Useful for finding start codons, stop codons, transcription factor binding sites, and restriction enzyme cut sites.
         </p>
-        
+
         <textarea
           value={sequence}
           onChange={(e) => setSequence(e.target.value.toUpperCase())}
           placeholder="Enter DNA sequence (ATCG only)..."
           rows="5"
+          aria-label="DNA sequence for motif search"
         />
 
         <div className="motif-input-group">
@@ -72,6 +84,7 @@ export default function MotifFinder() {
             value={motif}
             onChange={(e) => setMotif(e.target.value.toUpperCase())}
             placeholder="Enter motif to search for (e.g., ATG, GATC)..."
+            aria-label="Motif pattern"
           />
         </div>
 
@@ -91,59 +104,82 @@ export default function MotifFinder() {
           </div>
         </div>
 
-        <button 
-          className="btn-primary" 
-          onClick={handleSearch}
-          disabled={loading}
-        >
-          {loading ? <span className="loading"></span> : '🔍'} Search
+        <button className="btn-primary" onClick={handleSearch} disabled={loading}>
+          {loading ? <span className="loading" aria-hidden="true"></span> : null}
+          Search
         </button>
       </div>
 
-      {error && <div className="error">{error}</div>}
+      {error && <div className="error" role="alert">{error}</div>}
 
       {results && (
-        <div className="card result-card">
-          <h3>🎯 Search Results</h3>
-          
-          <div className="result-summary">
-            <div className="summary-item">
-              <span className="label">Motif:</span>
-              <span className="value mono">{results.motif}</span>
-            </div>
-            <div className="summary-item">
-              <span className="label">Occurrences:</span>
-              <span className="value">{results.count}</span>
-            </div>
-            <div className="summary-item">
-              <span className="label">Sequence Length:</span>
-              <span className="value">{results.sequence.length} bp</span>
-            </div>
-          </div>
+        <div className="results-section" id="motif-results">
+          {summary && (
+            <CollapsiblePanel title="Analysis Summary" variant="summary" defaultOpen id="motif-summary">
+              <AnalysisSummary insights={summary.insights} warnings={summary.warnings} />
+            </CollapsiblePanel>
+          )}
 
-          {results.count > 0 ? (
-            <div className="positions-list">
-              <h4>Positions Found (0-indexed)</h4>
-              <div className="positions-scroll">
-                {results.positions.map((pos, idx) => (
-                  <div key={idx} className="position-item">
-                    <div className="position-header">
-                      <span className="pos-number">Position {pos.position}</span>
-                      <span className="pos-context-start">(Context from {pos.context_start})</span>
-                    </div>
-                    <div className="position-context">
-                      {/* Highlight the motif in context */}
-                      {pos.context.substring(0, 10)}
-                      <span className="motif-highlight">{results.motif}</span>
-                      {pos.context.substring(10 + results.motif.length)}
-                    </div>
-                  </div>
-                ))}
+          <CollapsiblePanel title="Search Results" defaultOpen badge={results.count} id="motif-results-panel">
+            <ExportToolbar onExportPdf={() => exportSectionPdf('motif-results', 'motif-report.pdf', 'Motif Search Report')} />
+            <div className="result-summary">
+              <div className="summary-item">
+                <span className="label">Motif:</span>
+                <span className="value mono">{results.motif}</span>
+              </div>
+              <div className="summary-item">
+                <span className="label">Occurrences:</span>
+                <span className="value">{results.count}</span>
+              </div>
+              <div className="summary-item">
+                <span className="label">Sequence Length:</span>
+                <span className="value">{results.sequence.length} bp</span>
               </div>
             </div>
-          ) : (
-            <div className="info">Motif not found in this sequence.</div>
-          )}
+
+            {results.count > 0 ? (
+              <>
+                <CollapsiblePanel title="Motif Position Map" variant="charts" defaultOpen id="motif-map">
+                  <MotifMapChart
+                    positions={positions}
+                    motifLength={results.motif.length}
+                    sequenceLength={results.sequence.length}
+                    motif={results.motif}
+                  />
+                </CollapsiblePanel>
+
+                <CollapsiblePanel title="Sequence with Highlighted Motifs" variant="sequence" defaultOpen id="motif-sequence">
+                  <SequenceViewer
+                    sequence={results.sequence}
+                    highlights={highlights}
+                    maxHeight={250}
+                    charsPerLine={80}
+                  />
+                </CollapsiblePanel>
+
+                <div className="positions-list">
+                  <h4>Positions Found (0-indexed)</h4>
+                  <div className="positions-scroll">
+                    {results.positions.map((pos, idx) => (
+                      <div key={idx} className="position-item">
+                        <div className="position-header">
+                          <span className="pos-number">Position {pos.position}</span>
+                          <span className="pos-context-start">(Context from {pos.context_start})</span>
+                        </div>
+                        <div className="position-context">
+                          {pos.context.substring(0, 10)}
+                          <span className="motif-highlight">{results.motif}</span>
+                          {pos.context.substring(10 + results.motif.length)}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </>
+            ) : (
+              <div className="info">Motif not found in this sequence.</div>
+            )}
+          </CollapsiblePanel>
         </div>
       )}
     </div>
